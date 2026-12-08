@@ -3,52 +3,43 @@
 #include <string.h>
 
 /**
- * hash_table_set - Adds or updates a key-value pair in a hash table
- * @ht: Pointer to the hash table
- * @key: Key to insert or update
- * @value: Value to duplicate and store
+ * hash_table_set - Adds or updates a key-value pair
+ * @ht: Hash table
+ * @key: Key to add or update
+ * @value: Value to store
  *
  * Return: 1 on success, 0 on failure
  */
 int hash_table_set(hash_table_t *ht, const char *key, const char *value)
 {
-	unsigned long int index;
 	hash_node_t *node, *new;
+	unsigned long int index;
 	char *copy;
 
-	if (ht == NULL || ht->array == NULL || ht->size == 0 ||
-	    key == NULL || *key == '\0' || value == NULL)
+	if (!ht || !ht->array || !ht->size || !key || !*key || !value)
 		return (0);
-
 	index = key_index((const unsigned char *)key, ht->size);
-	node = ht->array[index];
-	while (node != NULL)
+	for (node = ht->array[index]; node; node = node->next)
 	{
 		if (strcmp(node->key, key) == 0)
 		{
 			copy = strdup(value);
-			if (copy == NULL)
+			if (!copy)
 				return (0);
 			free(node->value);
 			node->value = copy;
 			return (1);
 		}
-		node = node->next;
 	}
-
-	new = malloc(sizeof(hash_node_t));
-	if (new == NULL)
+	new = malloc(sizeof(*new));
+	if (!new)
 		return (0);
 	new->key = strdup(key);
-	if (new->key == NULL)
-	{
-		free(new);
-		return (0);
-	}
 	new->value = strdup(value);
-	if (new->value == NULL)
+	if (!new->key || !new->value)
 	{
 		free(new->key);
+		free(new->value);
 		free(new);
 		return (0);
 	}
