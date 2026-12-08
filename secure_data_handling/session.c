@@ -6,9 +6,9 @@ session_t *session_create(const char *id, unsigned int uid,
                           const unsigned char *data, size_t data_len)
 {
         session_t *s;
-        size_t len;
+        size_t n;
 
-        if (!id || (data_len > 0 && !data))
+        if (!id || (data_len && !data))
                 return NULL;
 
         s = malloc(sizeof(*s));
@@ -20,15 +20,15 @@ session_t *session_create(const char *id, unsigned int uid,
         s->data_len = 0;
         s->uid = uid;
 
-        len = strlen(id) + 1;
-        s->id = malloc(len);
+        n = strlen(id) + 1;
+        s->id = malloc(n);
         if (!s->id) {
                 free(s);
                 return NULL;
         }
-        memcpy(s->id, id, len);
+        memcpy(s->id, id, n);
 
-        if (data_len > 0) {
+        if (data_len) {
                 s->data = malloc(data_len);
                 if (!s->data) {
                         free(s->id);
@@ -45,12 +45,13 @@ session_t *session_create(const char *id, unsigned int uid,
 int session_set_data(session_t *s, const unsigned char *data,
                      size_t data_len)
 {
-        unsigned char *tmp, *copy;
+        unsigned char *tmp;
+        unsigned char *copy;
 
         if (!s)
                 return 0;
 
-        if (data_len == 0) {
+        if (!data_len) {
                 free(s->data);
                 s->data = NULL;
                 s->data_len = 0;

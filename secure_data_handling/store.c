@@ -23,7 +23,7 @@ static node_t *node_create(session_t *s)
 
 int store_add(store_t *st, session_t *s)
 {
-        node_t *n, *cur;
+        node_t *cur, *n;
 
         if (!s)
                 return 0;
@@ -78,7 +78,7 @@ session_t *store_get(store_t *st, const char *id)
 int store_delete(store_t *st, const char *id, session_t **out)
 {
         node_t *cur, *prev;
-        session_t *removed;
+        session_t *s;
 
         if (out)
                 *out = NULL;
@@ -97,13 +97,13 @@ int store_delete(store_t *st, const char *id, session_t **out)
                         else
                                 st->head = cur->next;
 
-                        removed = cur->sess;
+                        s = cur->sess;
                         free(cur);
 
                         if (out)
-                                *out = removed;
+                                *out = s;
                         else
-                                session_destroy(removed);
+                                session_destroy(s);
 
                         return 1;
                 }
