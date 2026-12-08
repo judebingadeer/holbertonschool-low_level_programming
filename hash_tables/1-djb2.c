@@ -1,0 +1,18 @@
+#include "hash_tables.h"
+
+/**
+ * hash_djb2 - Computes a hash using the djb2 algorithm
+ * @str: String to hash
+ *
+ * Return: Computed hash value
+ */
+unsigned long int hash_djb2(const unsigned char *str)
+{
+	unsigned long int hash = 5381;
+	int c;
+
+	while ((c = *str++) != 0)
+		hash = ((hash << 5) + hash) + c;
+
+	return (hash);
+}
