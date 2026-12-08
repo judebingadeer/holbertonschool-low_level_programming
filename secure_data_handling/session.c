@@ -2,67 +2,88 @@
 #include <string.h>
 #include "session.h"
 
-session_t *session_create(const char *id, unsigned int uid, const unsigned char *data, size_t data_len)
+session_t *session_create(const char *id, unsigned int uid,
+                          const unsigned char *data, size_t data_len)
 {
-	session_t *s;
+        session_t *s;
+        size_t len;
 
-	s = (session_t *)malloc(sizeof(*s));
-	if (!s)
-		return NULL;
+        if (!id || (data_len > 0 && !data))
+                return NULL;
 
-	s->id = (char *)id;
+        s = malloc(sizeof(*s));
+        if (!s)
+                return NULL;
 
-	s->uid = uid;
+        s->id = NULL;
+        s->data = NULL;
+        s->data_len = 0;
+        s->uid = uid;
 
-	if (data_len > 0) {
-		s->data = (unsigned char *)malloc(data_len);
-		if (!s->data) {
-			return NULL;
-		}
-		memcpy(s->data, data, data_len);
-		s->data_len = data_len;
-	} else {
-		s->data = NULL;
-		s->data_len = 0;
-	}
+        len = strlen(id) + 1;
+        s->id = malloc(len);
+        if (!s->id) {
+                free(s);
+                return NULL;
+        }
+        memcpy(s->id, id, len);
 
-	return s;
+        if (data_len > 0) {
+                s->data = malloc(data_len);
+                if (!s->data) {
+                        free(s->id);
+                        free(s);
+                        return NULL;
+                }
+                memcpy(s->data, data, data_len);
+                s->data_len = data_len;
+        }
+
+        return s;
 }
 
-int session_set_data(session_t *s, const unsigned char *data, size_t data_len)
+int session_set_data(session_t *s, const unsigned char *data,
+                     size_t data_len)
 {
-	unsigned char *tmp;
+        unsigned char *tmp, *copy;
 
-	if (!s)
-		return 0;
+        if (!s)
+                return 0;
 
-	if (data_len == 0) {
-		free(s->data);
-		s->data = NULL;
-		s->data_len = 0;
-		return 1;
-	}
+        if (data_len == 0) {
+                free(s->data);
+                s->data = NULL;
+                s->data_len = 0;
+                return 1;
+        }
 
-	tmp = (unsigned char *)realloc(s->data, data_len);
-	s->data = tmp;
+        if (!data)
+                return 0;
 
-	if (!s->data) {
-		s->data_len = 0;
-		return 0;
-	}
+        copy = malloc(data_len);
+        if (!copy)
+                return 0;
 
-	memcpy(s->data, data, data_len);
-	s->data_len = data_len;
-	return 1;
+        memcpy(copy, data, data_len);
+        tmp = realloc(s->data, data_len);
+        if (!tmp) {
+                free(copy);
+                return 0;
+        }
+
+        s->data = tmp;
+        memcpy(s->data, copy, data_len);
+        s->data_len = data_len;
+        free(copy);
+        return 1;
 }
 
 void session_destroy(session_t *s)
 {
-	if (!s)
-		return;
+        if (!s)
+                return;
 
-	free(s->id);
-
-	free(s->data);
-	free(s);
+        free(s->id);
+        free(s->data);
+        free(s);
 }
